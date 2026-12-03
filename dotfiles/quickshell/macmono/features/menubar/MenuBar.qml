@@ -22,7 +22,7 @@ Scope {
     readonly property int wsDotWide: 20
     readonly property int wsDotNarrow: 7
     readonly property int notifDotSize: 8
-    readonly property var hiddenTrayIds: ["nm-applet"]
+    readonly property var hiddenTrayIds: ["nm-applet", "blueman", "bluedevil", "plasma-nm"]
     function trayHidden(item) {
         const id = String(item?.id ?? "").toLowerCase();
         return root.hiddenTrayIds.some(h => id.indexOf(h) >= 0);

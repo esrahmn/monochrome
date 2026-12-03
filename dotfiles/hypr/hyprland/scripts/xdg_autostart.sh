@@ -4,7 +4,7 @@ import os, subprocess, configparser, glob
 desk = os.environ.get("XDG_CURRENT_DESKTOP", "Hyprland").split(":")[0] or "Hyprland"
 home = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 sysd = (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":")
-dirs = [os.path.join(d, "autostart") for d in [home] + sysd]
+dirs = [os.path.join(home, "autostart")]
 seen, run = set(), []
 for d in dirs:
     for f in sorted(glob.glob(os.path.join(d, "*.desktop"))):
