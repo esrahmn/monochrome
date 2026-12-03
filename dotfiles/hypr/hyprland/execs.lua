@@ -5,12 +5,7 @@ hl.on("hyprland.start", function ()
 
     hl.exec_cmd("$HOME/.config/hypr/hyprland/scripts/start_geoclue_agent.sh")
     hl.exec_cmd("qs -c $qsConfig")
-
-    hl.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh " ..
-        "'/usr/lib/polkit-kde-authentication-agent-1' " ..
-        "'/usr/lib/hyprpolkitagent/hyprpolkitagent' " ..
-        "'/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1'")
-
+    hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("~/.config/hypr/hyprland/scripts/xdg_autostart.sh")
