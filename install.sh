@@ -149,8 +149,8 @@ declare -A REL=(
   [starship]="starship.toml"
 )
 declare -A NEEDS=(
-  [quickshell]="qs hyprctl"
-  [hypr]="hyprctl hypridle"
+  [quickshell]="qs hyprctl hyprsunset hyprpicker grim slurp wf-recorder brightnessctl playerctl nmcli bluetoothctl notify-send fuser"
+  [hypr]="hyprctl hypridle dex wl-copy cliphist gnome-keyring-daemon easyeffects"
   [kitty]="kitty"
   [alacritty]="alacritty"
   [btop]="btop"
@@ -164,6 +164,22 @@ declare -A PKG=(
   [arch:qs]=quickshell
   [arch:hyprctl]=hyprland
   [arch:hypridle]=hypridle
+  [arch:hyprsunset]=hyprsunset
+  [arch:hyprpicker]=hyprpicker
+  [arch:grim]=grim
+  [arch:slurp]=slurp
+  [arch:wf-recorder]=wf-recorder
+  [arch:brightnessctl]=brightnessctl
+  [arch:playerctl]=playerctl
+  [arch:nmcli]=networkmanager
+  [arch:bluetoothctl]=bluez-utils
+  [arch:notify-send]=libnotify
+  [arch:fuser]=psmisc
+  [arch:dex]=dex
+  [arch:wl-copy]=wl-clipboard
+  [arch:cliphist]=cliphist
+  [arch:gnome-keyring-daemon]=gnome-keyring
+  [arch:easyeffects]=easyeffects
   [arch:kitty]=kitty
   [arch:alacritty]=alacritty
   [arch:btop]=btop
@@ -813,6 +829,46 @@ install_one() {
   post_install "$key" "$destination"
 }
 
+setup_arch_runtime() {
+  [[ "$DISTRO_FAMILY" == "arch" ]] || return 0
+  if [[ "${ON[hypr]}" != 1 && "${ON[quickshell]}" != 1 ]]; then
+    return 0
+  fi
+  if ((NO_DEPS)); then
+    return 0
+  fi
+  if ((DRY_RUN)); then
+    printf '   %sWould configure Arch runtime:%s polkit, geoclue, fonts, NetworkManager, bluetooth\n' "$C_DIM" "$C_RESET"
+    return 0
+  fi
+  [[ $DEP_INSTALL_OK -eq 1 ]] || return 0
+  if ! confirm 'Configure Arch runtime (polkit, geoclue, fonts, services)? [Y/n] '; then
+    printf '   %sSkipped Arch runtime setup.%s\n' "$C_DIM" "$C_RESET"
+    return 0
+  fi
+
+  local pkg
+  for pkg in hyprpolkitagent geoclue python-gobject bluez ttf-jetbrains-mono-nerd inter-font; do
+    pacman -Qi "$pkg" >/dev/null 2>&1 && continue
+    if SPIN_TITLE="Installing $pkg" install_packages "$pkg"; then
+      printf '   %s✓%s %s\n' "$C_GREEN" "$C_RESET" "$pkg"
+    else
+      printf '   %s✗%s %s\n' "$C_YELLOW" "$C_RESET" "$pkg"
+    fi
+  done
+
+  if [[ ! -f /etc/geoclue/conf.d/macmono.conf ]]; then
+    $SUDO mkdir -p /etc/geoclue/conf.d
+    printf '[macmono]\nallowed=true\nsystem=false\nusers=\n' | $SUDO tee /etc/geoclue/conf.d/macmono.conf >/dev/null
+    printf '   %s✓%s /etc/geoclue/conf.d/macmono.conf\n' "$C_GREEN" "$C_RESET"
+  fi
+
+  if command -v systemctl >/dev/null 2>&1; then
+    $SUDO systemctl enable --now NetworkManager bluetooth >/dev/null 2>&1 || true
+    printf '   %s✓%s Enabled NetworkManager & bluetooth\n' "$C_GREEN" "$C_RESET"
+  fi
+}
+
 install_selected() {
   local key start elapsed backups=0
   mapfile -t CHOSEN < <(chosen_keys)
@@ -847,6 +903,7 @@ install_selected() {
       offer_deps "$MISSING_TOOLS"
     fi
   fi
+  setup_arch_runtime
 
   if ((DRY_RUN)); then
     printf '   %sDry run: nothing was written.%s\n\n' "$C_DIM" "$C_RESET"
